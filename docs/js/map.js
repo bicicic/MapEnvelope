@@ -1,0 +1,44 @@
+import {fitPins,W,H} from './envelope.js'
+let sdk,activeKey,script
+export function load(key){
+ if(key!==activeKey){script?.remove();sdk=null;activeKey=key}
+ if(!sdk)sdk=new Promise((resolve,reject)=>{
+  const s=script=document.createElement('script')
+  s.src='https://cdn.geolonia.com/embed/v6/embed?geolonia-api-key='+encodeURIComponent(key||'YOUR-API-KEY')
+  s.onload=()=>window.geolonia?.Map?resolve():reject(Error('地図ライブラリを確認してください。'))
+  s.onerror=()=>{sdk=null;s.remove();reject(Error('地図を読み込めません。接続を確認して再試行してください。'))}
+  document.head.append(s)
+ })
+ return sdk
+}
+export function create(container,options={}){
+ return new geolonia.Map({container,style:'geolonia/basic-v2',center:[137,36],zoom:4, ...options})
+}
+export async function snapshot(coords){
+ const merc=coords.map(p=>geolonia.MercatorCoordinate.fromLngLat(p))
+ const {bearing,zoom}=fitPins(...merc.map(p=>[p.x,p.y]))
+ const center=new geolonia.MercatorCoordinate((merc[0].x+merc[1].x)/2,(merc[0].y+merc[1].y)/2).toLngLat()
+ const div=document.createElement('div')
+ div.style='position:fixed;left:-3000px;top:0;width:1680px;height:1665px'
+ document.body.append(div)
+ let map,timer
+ try{
+  map=create(div,{center,bearing,zoom,interactive:false,pixelRatio:1,canvasContextAttributes:{preserveDrawingBuffer:true}})
+  await new Promise((resolve,reject)=>{
+   const fail=()=>reject(Error('印刷用の地図を取得できません。再試行してください。'))
+   timer=setTimeout(fail,35000);map.on('error',e=>{if(fatal(e))fail()});map.once('idle',resolve)
+  })
+  const points=coords.map(p=>{const q=map.project(p);return {x:q.x*W*2/div.clientWidth,y:q.y*H/div.clientHeight}})
+  if(points.some(p=>Math.abs(p.y-H/2)>5))throw Error('地図の向きを確認できません。再試行してください。')
+  const mapImage=document.createElement('canvas'),src=map.getCanvas()
+  mapImage.width=src.width;mapImage.height=src.height
+  const c=mapImage.getContext('2d');c.drawImage(src,0,0)
+  if(!c.getImageData(src.width>>1,src.height>>1,1,1).data[3])throw Error('地図画像が空です。再試行してください。')
+  const credit=div.querySelector('.maplibregl-ctrl-attrib-inner')?.textContent.trim()||'© Geolonia © OpenStreetMap © GSI Japan'
+  return {map:mapImage,points,credit}
+ }finally{clearTimeout(timer);map?.remove();div.remove()}
+}
+// basic-v2 may reference optional source layers absent at a given zoom.
+export function fatal(e){
+ return !/^Source layer .* does not exist on source /.test(e.error?.message||'')
+}
