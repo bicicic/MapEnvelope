@@ -1,3 +1,4 @@
+import {drawPin} from './pin.js'
 import {load,create,snapshot,fatal} from './map.js'
 import {lookup} from './geocoder.js'
 import {render} from './preview.js'
@@ -20,8 +21,12 @@ function show(t){
 function select(i){choice=i;buttons.forEach((b,j)=>b.classList.toggle('active',i===j))}
 function place(i,p){
  reset();coords[i]=p;markers[i]?.remove()
- const el=document.createElement('div');el.className='dot '+(i?'orange':'');el.title=labels[i]
- const marker=markers[i]=new geolonia.Marker({element:el,draggable:true}).setLngLat(p).addTo(map)
+ const el=document.createElement('div');el.className='pin';el.title=labels[i]
+ const icon=document.createElement('canvas')
+ icon.width=90;icon.height=120
+ drawPin(icon.getContext('2d'),45,120,i,120)
+ el.append(icon)
+ const marker=markers[i]=new geolonia.Marker({element:el,anchor:'bottom',draggable:true}).setLngLat(p).addTo(map)
  marker.on('dragend',()=>{search++;place(i,marker.getLngLat().toArray());guide()})
 }
 function guide(){

@@ -1,26 +1,61 @@
+import {drawPin} from './pin.js'
 import {canvas,W,H,origin,angle} from './envelope.js'
 function text(c,t,x,y,size,width,color='#162733'){
  c.fillStyle=color;c.font='bold '+size+'px "Noto Sans CJK JP","Yu Gothic",sans-serif';c.fillText(t,x,y,width)
 }
-function face(map,i,p,person,credit){
+function postalBoxes(c,zip){
+ const digits=zip.replace(/-/g,'')
+ c.save()
+ c.strokeStyle='#d51d29'
+ c.font='5.6px monospace'
+ c.textAlign='center'
+ c.textBaseline='middle'
+ for(let j=0;j<7;j++){
+  const x=W-60+j*7+(j>=3?2:0)
+  c.fillStyle='#fff'
+  c.fillRect(x,12,5.7,8)
+  c.lineWidth=j < 3 ? 0.4 : 0.22
+  c.strokeRect(x,12,5.7,8)
+  c.fillStyle='#162733'
+  c.fillText(digits[j]||'',x+2.85,16)
+ }
+ c.fillStyle=c.strokeStyle
+ c.fillRect(W-39.6,15.8,1.9,.4)
+ c.restore()
+}
+function face(map,i,p,person){
  const c=canvas(W,H),x=p.x-i*W
- if(x<2||x>W-2)throw Error('ピンが折り線に近すぎます。位置を調整してください。')
+ if(x<4||x>W-4)throw Error('ピンが折り線に近すぎます。位置を調整してください。')
  c.drawImage(map,-i*W,0,W*2,H)
  c.fillStyle='rgba(255,255,255,.36)';c.fillRect(0,0,W,H)
- c.beginPath();c.arc(x,p.y,1.9,0,7);c.fillStyle=i?'#be4e29':'#106259';c.fill();c.lineWidth=.45;c.strokeStyle='white';c.stroke()
+ drawPin(c,x,p.y,i,9)
  const y=i?123:51
- c.fillStyle='rgba(255,255,255,.91)';c.fillRect(8,y,95,43)
- text(c,'〒 '+person.zip,13,y+9,4,81)
+ c.fillStyle='rgba(255,255,255,.80)'
+ c.beginPath()
+ c.roundRect(8,y,95,43,4)
+ c.fill()
+ if(i)text(c,'〒 '+person.zip,13,y+9,4,81)
+ else postalBoxes(c,person.zip)
  const lines=Array.from(person.address)
- for(let j=0;j<3;j++) text(c,lines.slice(j*22,(j+1)*22).join(''),13,y+16+j*5,3.8,85)
+ for(let j=0;j<3;j++) text(c,lines.slice(j*22,(j+1)*22).join(''),13,y+(i?16:10)+j*5,3.8,85)
  text(c,person.name,13,y+37,i?5:6,85)
  if(!i){c.strokeStyle='#82918d';c.lineWidth=.2;c.strokeRect(7,7,24,30);text(c,'切手',15,24,3,12,'#82918d')}
- c.fillStyle='#fff';c.fillRect(4,207,103,9)
- text(c,credit,6,210.5,2.3,99);text(c,'openstreetmap.org/copyright',6,214,2.3,99)
  return c.canvas
 }
+function addCredit(back,credit){
+ const c=back.getContext('2d')
+ // Leave room for the diagonal fold and the glue strip on the bottom flap.
+ const right=W-16, bottom=H-4
+ c.save()
+ c.fillStyle='rgba(255,255,255,.50)'
+ c.fillRect(right-67,bottom-10,67,10)
+ c.textAlign='right'
+ text(c,credit,right-2,bottom-6,2.5,63)
+ text(c,'openstreetmap.org/copyright',right-2,bottom-2,2.5,63)
+ c.restore()
+}
 export function render({map,points,credit},people){
- const [front,back]=people.map((v,i)=>face(map,i,points[i],v,credit))
+ const [front,back]=people.map((v,i)=>face(map,i,points[i],v))
  const c=canvas(210,297)
  c.fillStyle='white';c.fillRect(0,0,210,297)
  c.save();c.translate(...origin);c.rotate(angle)
@@ -28,14 +63,14 @@ export function render({map,points,credit},people){
  // The two side flaps are viewed from behind after folding.
  for(const x of [-W,W])c.drawImage(back,x,0,W,H)
  for(const y of [0,2*H]){
+  // Print the credit once, on the bottom flap only.
+  if(y===2*H)addCredit(back,credit)
   c.save();c.translate(W,y);c.rotate(Math.PI);c.drawImage(back,0,0,W,H);c.restore()
  }
  c.setLineDash([1.3,1]);c.strokeStyle='#548faa';c.lineWidth=.19
- for(const [x,y,r,t] of [[0,0,0,'①'],[W,0,Math.PI/2,'②'],[W,H,Math.PI,'③'],[0,H,-Math.PI/2,'④']]){
+ for(const [x,y,r] of [[0,0,0],[W,0,Math.PI/2],[W,H,Math.PI],[0,H,-Math.PI/2]]){
   c.save();c.translate(x,y);c.rotate(r);c.beginPath();c.moveTo(-110,0);c.lineTo(340,0);c.stroke()
-  if(t==='②')c.translate(200,0)
-  if(t==='④')c.translate(220,0)
-  c.fillStyle='#ffffffdc';c.fillRect(-21,-5,18,4.6);text(c,t+'山折り',-20,-1.5,2.7,16);c.restore()
+  c.restore()
  }
  c.restore()
  function glue(poly,x,y,rot,blue=false){
