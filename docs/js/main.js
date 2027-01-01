@@ -6,9 +6,13 @@ import {save} from './pdf.js'
 const $=id=>document.getElementById(id), form=$('letters'),labels=['宛先','差出人'],buttons=[$('a'),$('b')]
 $('people').innerHTML=labels.map((l,i)=>`<fieldset><legend>● ${l}</legend>
 <label>郵便番号<input required name="zip${i}" inputmode="numeric" pattern="[0-9]{3}-?[0-9]{4}" placeholder="100-0001"></label>
-<label>氏名${i?'':'（敬称を含む）'}<input required name="name${i}" maxlength="32"></label>
+<label>氏名<input required name="name${i}" maxlength="32"></label>
+${i?'':'<label>敬称<select name="honorific"><option selected>様</option><option>御中</option><option>先生</option><option>殿</option><option value="">なし</option></select></label>'}
 <label>住所<input required name="address${i}" maxlength="66" placeholder="都道府県から入力"></label></fieldset>`).join('')
-const people=()=>labels.map((_,i)=>Object.fromEntries(['zip','name','address'].map(k=>[k,form.elements[k+i].value.trim()])))
+const people=()=>labels.map((_,i)=>Object.fromEntries([
+ ...['zip','name','address'].map(k=>[k,form.elements[k+i].value.trim()]),
+ ['honorific',i?'':form.elements.honorific.value]
+]))
 let map,loading,choice=-1,version=0,pages,coords=[null,null],markers=[],tab='map',search=0
 const say=t=>$('status').textContent=t
 function reset(){version++;pages=null;$('save').disabled=true;show('map')}
