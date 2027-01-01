@@ -3,3 +3,24 @@
 .env*
 node_modules/
 .DS_Store
+
+# 秘密鍵・証明書
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ローカル設定
+config.local.*
+secrets.*
+
+# 生成ファイル
+output/
+tmp/
+
+# ログ
+*.log
+
+# エディタ設定
+.vscode/
+.idea/
