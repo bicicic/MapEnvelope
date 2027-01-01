@@ -59,4 +59,4 @@ GitHub Pages では Settings → Pages で main ブランチの /docs を公開�
 
 ## 使用ライブラリと検証方法
 
-PDFにはブラウザの日本語フォントで描いた画像を使用します。pdf-lib のライセンスは docs/vendor/LICENSE.md にあります。検証方法は [設計メモ](design/verification.md) に記載しています。
+PDFにはブラウザの日本語フォントで描いた画像を使用します。pdf-lib のライセンスは docs/vendor/LICENSE.md にあります。処理の流れと地図の配置計算は [ソースコード設計書](design/architecture.md)、印刷時の確認項目は [検証手順](design/verification.md) を参照してください。
