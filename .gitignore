@@ -1,4 +1,5 @@
 *.pdf
+!/samples/MapEnvelope-sample.pdf
 .env*
 node_modules/
 .DS_Store
