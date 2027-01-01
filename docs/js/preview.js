@@ -28,17 +28,20 @@ function face(map,i,p,person){
  if(x<4||x>W-4)throw Error('ピンが折り線に近すぎます。位置を調整してください。')
  c.drawImage(map,-i*W,0,W*2,H)
  c.fillStyle='rgba(255,255,255,.36)';c.fillRect(0,0,W,H)
- drawPin(c,x,p.y,i,9)
+ const pinHeight=9
+ drawPin(c,x,p.y,i,pinHeight)
  const y=i?123:51
  c.fillStyle='rgba(255,255,255,.80)'
  c.beginPath()
  c.roundRect(8,y,95,43,4)
  c.fill()
- if(i)text(c,'〒 '+person.zip,13,y+9,4,81)
+ drawPin(c,15,y+13,i,pinHeight)
+ const textX=22, textWidth=76
+ if(i)text(c,'〒 '+person.zip,textX,y+9,4,textWidth)
  else postalBoxes(c,person.zip)
  const lines=Array.from(person.address)
- for(let j=0;j<3;j++) text(c,lines.slice(j*22,(j+1)*22).join(''),13,y+(i?16:10)+j*5,3.8,85)
- text(c,person.name,13,y+37,i?5:6,85)
+ for(let j=0;j<3;j++) text(c,lines.slice(j*22,(j+1)*22).join(''),textX,y+(i?16:10)+j*5,3.8,textWidth)
+ text(c,person.name,textX,y+37,i?5:6,textWidth)
  if(!i){c.strokeStyle='#82918d';c.lineWidth=.2;c.strokeRect(7,7,24,30);text(c,'切手',15,24,3,12,'#82918d')}
  return c.canvas
 }
