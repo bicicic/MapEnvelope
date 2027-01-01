@@ -3,7 +3,7 @@
 <header><strong>✉　送り元・送り先を地図でつなぐ封筒</strong><small>MAP ENVELOPE</small></header>
 <main><section><h1>手紙の行き先</h1><p>国内の住所を入力し、地図でピンの位置を確認します。</p>
 <form autocomplete="off" id="letters"><div id="people"></div>
-<p>検索時に外部サービスを利用します。氏名は送信せず、入力内容はアプリに保存しません。</p>
+<p>郵便番号を7桁入力すると、zipcloudに番号を送信して住所を補完します。地図検索にも外部サービスを利用します。氏名は送信せず、入力内容はアプリに保存しません。</p>
 <button class="primary">住所からピンを置く</button></form>
 <details><summary>地図の設定</summary><label>Geolonia API キー（開発時は空欄）<input id="key" type="password" autocomplete="off"></label><button id="reload">地図を再読み込み</button><p>キーを入力して再読み込みしてください。キーは保存しません。</p></details></section>
 <article><nav><button data-tab="map" class="active">位置の確認</button><button data-tab="front">表面</button><button data-tab="back">裏面</button><button data-tab="sheet">A4 印刷面</button></nav>
