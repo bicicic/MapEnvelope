@@ -1,17 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="420" height="400" viewBox="0 0 420 400">
-<title>印刷面から見た折り順。上、右、下、左の順に山折り</title>
+<title>下、左、上、右の順に山折りし、差出人欄のある右辺で封をする</title>
 <rect width="420" height="400" rx="12" fill="#f2f5f2"/>
 <svg x="25" y="22" width="252" height="356.4" viewBox="0 0 210 297" overflow="hidden">
 <rect width="210" height="297" fill="white"/>
-<path fill="#f7c7bc" d="M116 15.5 161 38H195V48H159L111.5 24Z M198 99H210V241H198Z M4 228H14V295H4Z"/>
+<g transform="translate(210 297) rotate(180)">
+<path fill="#f7c7bc" d="M116 15.5 161 38H195V48H159L111.5 24Z M198.5 99.5H210V241H198.5Z M4 228H14V295H4Z"/>
 <path fill="#90cdf6" d="M202 1H210V63H202Z M120 248H209V294H198V259H114Z"/>
-<g transform="translate(107 24) rotate(26.85)">
+</g>
+<g transform="translate(103.344 26.584) rotate(26.853)">
 <rect width="111" height="220" fill="#d5eae2"/>
 <path stroke="#215249" stroke-dasharray="3 2" fill="none" d="M-100 0H240 M111 -80V320 M-100 220H240 M0 -80V320"/>
 <rect fill="white" x="8" y="51" width="95" height="43" rx="4"/>
 <text x="55" y="77" font-size="12" text-anchor="middle" fill="#215249">宛先</text>
+<rect x="116" y="161" width="72" height="35" rx="3" fill="#e1f1eb" stroke="#14584e" stroke-width=".8"/>
+<text x="152" y="182" text-anchor="middle" font-size="10" fill="#14584e">差出人</text>
+<g transform="translate(111 0) rotate(180)">
+<rect x="44" y="7" width="62" height="10" fill="#e1f1eb"/>
+<text x="75" y="15" text-anchor="middle" font-size="8" fill="#14584e">地図の出典</text>
 </g>
-<g fill="#14584e"><circle cx="144" cy="30" r="9"/><circle cx="166" cy="155" r="9"/><circle cx="64" cy="256" r="9"/><circle cx="42" cy="122" r="9"/></g>
-<g fill="white" text-anchor="middle" font-family="sans-serif" font-size="12"><text x="144" y="34">1</text><text x="166" y="159">2</text><text x="64" y="260">3</text><text x="42" y="126">4</text></g>
+<g font-family="sans-serif" font-size="12" text-anchor="middle" fill="white">
+<g transform="translate(55.5 220) rotate(-26.853)"><circle r="9" fill="#14584e"/><text y="4">1</text></g>
+<g transform="translate(0 110) rotate(-26.853)"><circle r="9" fill="#14584e"/><text y="4">2</text></g>
+<g transform="translate(89 0) rotate(-26.853)"><circle r="9" fill="#14584e"/><text y="4">3</text></g>
+<g transform="translate(111 110) rotate(-26.853)"><circle r="9" fill="#14584e"/><text y="4">4</text></g>
+</g>
+</g>
 </svg>
-<g font-family="sans-serif" font-size="16" fill="#16463f"><text x="296" y="98">山折りの順番</text><text x="302" y="136">1　上辺</text><text x="302" y="168">2　右辺</text><text x="302" y="200">3　下辺</text><text x="302" y="232">4　左辺</text><rect x="298" y="272" width="16" height="16" fill="#90cdf6"/><text x="322" y="286">先に貼る</text><rect x="298" y="306" width="16" height="16" fill="#f7c7bc"/><text x="322" y="320">封をする</text></g></svg>
+<g font-family="sans-serif" font-size="16" fill="#16463f">
+<text x="296" y="98">山折りの順番</text>
+<g transform="translate(309 130)"><circle r="11" fill="#14584e"/><text fill="white" text-anchor="middle" y="5">1</text><text x="22" y="6">下辺</text></g>
+<g transform="translate(309 162)"><circle r="11" fill="#14584e"/><text fill="white" text-anchor="middle" y="5">2</text><text x="22" y="6">左辺</text></g>
+<g transform="translate(309 194)"><circle r="11" fill="#14584e"/><text fill="white" text-anchor="middle" y="5">3</text><text x="22" y="6">上辺</text></g>
+<g transform="translate(309 226)"><circle r="11" fill="#14584e"/><text fill="white" text-anchor="middle" y="5">4</text><text x="22" y="6">右辺</text></g>
+<rect x="298" y="272" width="16" height="16" fill="#90cdf6"/><text x="322" y="286">組み立て</text><rect x="298" y="306" width="16" height="16" fill="#f7c7bc"/><text x="322" y="320">封をする</text></g></svg>
