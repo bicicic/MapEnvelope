@@ -10,17 +10,17 @@ A4用紙1枚に印刷し、切らずに折ってのり付けすれば、簡単�
 
 ## 完成イメージ
 
-大阪・梅田から東京・丸の内へ送る手紙の例です。表面の右端と裏面の左端を見比べると、地図の続きがわかります。
+東京・丸の内から大阪・梅田へ送る手紙の例です。表面の右端と裏面の左端を見比べると、地図の続きがわかります。
 
-| 表面 · 送り先（東京） | 裏面 · 送り元（大阪） |
+| 表面 · 送り先（大阪） | 裏面 · 送り元（東京） |
 |:---:|:---:|
-| <img src="samples/front.jpg" alt="東京・丸の内に緑のピンを置いた宛先面" width="285"> | <img src="samples/back.jpg" alt="大阪・梅田にオレンジのピンを置いた差出人面" width="285"> |
+| <img src="samples/front.jpg" alt="大阪・梅田にオレンジのピンを置いた宛先面" width="285"> | <img src="samples/back.jpg" alt="東京・丸の内に緑のピンを置いた差出人面" width="285"> |
 
 地図 © Geolonia · [© OpenStreetMap](https://www.openstreetmap.org/copyright) · © GSI Japan
 
 ## サンプルPDF
 
-[大阪から東京へ送る封筒をダウンロード（PDF・A4縦・1ページ）](samples/MapEnvelope-sample.pdf)
+[東京から大阪へ送る封筒をダウンロード（PDF・A4縦・1ページ）](samples/MapEnvelope-sample.pdf)
 
 架空の氏名を使った印刷用サンプルです。住所を入力せずに、下の[封筒の作り方](#封筒の作り方)に沿って試せます。
 

@@ -70,7 +70,7 @@ flowchart TD
 
 | 左半分・表面 | 右半分・裏面 |
 |:---:|:---:|
-| <img src="../samples/front.jpg" width="190" alt="宛先と緑のピン"> | <img src="../samples/back.jpg" width="190" alt="差出人とオレンジのピン"> |
+| <img src="../samples/front.jpg" width="190" alt="宛先とオレンジのピン"> | <img src="../samples/back.jpg" width="190" alt="差出人と緑のピン"> |
 | x = 0〜111 mm | x = 111〜222 mm |
 
 地図 © Geolonia · [© OpenStreetMap](https://www.openstreetmap.org/copyright) · © GSI Japan
