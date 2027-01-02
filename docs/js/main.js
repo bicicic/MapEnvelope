@@ -13,7 +13,7 @@ const mapError=demoHosting?'地図を読み込めません。接続を確認し�
 $('people').innerHTML=labels.map((l,i)=>`<fieldset><legend>● ${l}</legend>
 <label class="wide">郵便番号<input required name="zip${i}" inputmode="numeric" pattern="[0-9]{3}-?[0-9]{4}" placeholder="100-0001"></label>
 <label class="wide">住所（印刷は最大3行）<textarea required name="address${i}" rows="3" placeholder="都道府県から入力" aria-describedby="limit${i}"></textarea><span id="limit${i}" class="limit" role="status"></span><span id="postal${i}" role="status"></span></label>
-<label>氏名（任意）<input name="name${i}" maxlength="32"></label>
+<label>氏名<input name="name${i}" maxlength="32"></label>
 ${i?'':'<label>敬称<select name="honorific"><option selected>様</option><option>御中</option><option>先生</option><option>殿</option><option value="">なし</option></select></label>'}
 <div class="pin-action">
 <button type="button" class="primary" id="place${i}" aria-describedby="result${i}">${l}住所から位置を検索</button>
