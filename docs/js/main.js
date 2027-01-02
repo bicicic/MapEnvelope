@@ -1,3 +1,4 @@
+import {addressLines,searchText} from './address.js'
 import {themes} from './themes.js'
 import {bindPostal} from './postal.js'
 import {drawPin} from './pin.js'
@@ -11,7 +12,7 @@ $('keySettings').hidden=demoHosting
 const mapError=demoHosting?'地図を読み込めません。接続を確認し、再試行してください。':'地図を読み込めません。接続とキーを確認し、再試行してください。'
 $('people').innerHTML=labels.map((l,i)=>`<fieldset><legend>● ${l}</legend>
 <label class="wide">郵便番号<input required name="zip${i}" inputmode="numeric" pattern="[0-9]{3}-?[0-9]{4}" placeholder="100-0001"></label>
-<label class="wide">住所<input required name="address${i}" maxlength="66" placeholder="都道府県から入力"><span id="postal${i}" role="status"></span></label>
+<label class="wide">住所（印刷は最大3行）<textarea required name="address${i}" rows="3" placeholder="都道府県から入力" aria-describedby="limit${i}"></textarea><span id="limit${i}" class="limit" role="status"></span><span id="postal${i}" role="status"></span></label>
 <label>氏名（任意）<input name="name${i}" maxlength="32"></label>
 ${i?'':'<label>敬称<select name="honorific"><option selected>様</option><option>御中</option><option>先生</option><option>殿</option><option value="">なし</option></select></label>'}
 <div class="pin-action">
@@ -100,13 +101,24 @@ buttons.forEach((b,i)=>b.onclick=async()=>{
  say(labels[i]+'の位置を地図上でクリックしてください。')
  $('map').scrollIntoView({block:'nearest'})
 })
+const queries=['','']
 form.oninput=e=>{
  reset()
- if(e.target.name.startsWith('address')){const i=Number(e.target.name.at(-1));cancelSearch(i);markers[i]?.remove();coords[i]=null}
+ if(e.target.name.startsWith('address')){
+  const field=e.target,i=Number(field.name.at(-1))
+  const query=searchText(field.value)
+  const message=addressLines(field.value).length>3?'22文字ごとの折り返しを含め、住所を3行以内にしてください。':''
+  field.setCustomValidity(message)
+  $('limit'+i).textContent=message
+  if(query!==queries[i]){
+   queries[i]=query
+   cancelSearch(i);markers[i]?.remove();coords[i]=null
+  }
+ }
  guide()
 }
 async function searchAddress(i){
- const address=form.elements['address'+i].value.trim()
+ const address=searchText(form.elements['address'+i].value)
  if(!address)return feedback(i,labels[i]+'の住所を入力してください。',true)
  reset()
  const id=++search[i]
@@ -137,9 +149,7 @@ async function searchAddress(i){
 labels.forEach((_,i)=>{
  const button=$('place'+i)
  button.onclick=()=>searchAddress(i)
- form.elements['address'+i].onkeydown=e=>{
-  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();button.click()}
- }
+
 })
 function cancelPreview(){
  pending?.controller.abort()

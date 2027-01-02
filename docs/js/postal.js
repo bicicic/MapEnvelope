@@ -46,7 +46,7 @@ export function bindPostal(zip,address,hint,lookup=findAddress){
   try{
    const value=await lookup(zip.value.replace('-',''),current.signal)
    if(request!==current||address.value.trim())return
-   if(!value||value.length>address.maxLength){
+   if(!value||value.length>66){
     hint.textContent='住所を特定できません。手入力してください。'
     return
    }

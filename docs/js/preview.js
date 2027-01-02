@@ -1,3 +1,4 @@
+import {addressLines} from './address.js'
 import {drawPin} from './pin.js'
 import {canvas,W,H,origin,angle,senderBox,creditBox,glueAreas} from './envelope.js'
 function text(c,t,x,y,size,width,color='#162733'){
@@ -42,8 +43,9 @@ function address(c,i,p,person){
  const textX=left+(i?10:14),textWidth=i?w-13:76
  if(i)text(c,'〒 '+person.zip,textX,y+7,3.6,textWidth)
  else postalBoxes(c,person.zip)
- const lines=Array.from(person.address)
- for(let j=0;j<3;j++)text(c,lines.slice(j*22,(j+1)*22).join(''),textX,y+(i?13:10)+j*5,i?3.5:3.8,textWidth)
+ const lines=addressLines(person.address)
+ if(lines.length>3)throw Error('住所を3行以内にしてください。')
+ for(let j=0;j<lines.length;j++)text(c,lines[j],textX,y+(i?13:10)+j*5,i?3.5:3.8,textWidth)
  const name=person.honorific ? person.name+'　'+person.honorific : person.name
  if(person.name)text(c,name,textX,y+(i?31:37),i?4.6:6,textWidth)
  if(!i){c.strokeStyle='#82918d';c.lineWidth=.2;c.strokeRect(7,7,24,30);text(c,'切手',15,24,3,12,'#82918d')}
