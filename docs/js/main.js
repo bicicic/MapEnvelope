@@ -4,17 +4,20 @@ import {load,create,snapshot,fatal} from './map.js'
 import {lookup} from './geocoder.js'
 import {render} from './preview.js'
 import {save} from './pdf.js'
-const $=id=>document.getElementById(id), form=$('letters'),labels=['宛先','差出人'],buttons=[$('a'),$('b')]
+const $=id=>document.getElementById(id), form=$('letters'),labels=['宛先','差出人']
 $('people').innerHTML=labels.map((l,i)=>`<fieldset><legend>● ${l}</legend>
 <label class="wide">郵便番号<input required name="zip${i}" inputmode="numeric" pattern="[0-9]{3}-?[0-9]{4}" placeholder="100-0001"></label>
 <label class="wide">住所<input required name="address${i}" maxlength="66" placeholder="都道府県から入力"><span id="postal${i}" role="status"></span></label>
-<label>氏名<input required name="name${i}" maxlength="32"></label>
+<label>氏名（任意）<input name="name${i}" maxlength="32"></label>
 ${i?'':'<label>敬称<select name="honorific"><option selected>様</option><option>御中</option><option>先生</option><option>殿</option><option value="">なし</option></select></label>'}
 <div class="pin-action">
-<button type="button" class="primary" id="place${i}" aria-describedby="result${i}">${l}のピンを置く</button>
+<button type="button" class="primary" id="place${i}" aria-describedby="result${i}">${l}住所から位置を検索</button>
+<button type="button" class="manual" id="manual${i}" aria-pressed="false" aria-controls="map">直接地図をクリック</button>
+<p>ピンはドラッグでも動かせます。</p>
 <div id="result${i}" role="status"></div>
 </div></fieldset>`).join('')
 labels.forEach((_,i)=>bindPostal(form.elements['zip'+i],form.elements['address'+i],$('postal'+i)))
+const buttons=labels.map((_,i)=>$('manual'+i))
 const people=()=>labels.map((_,i)=>Object.fromEntries([
  ...['zip','name','address'].map(k=>[k,form.elements[k+i].value.trim()]),
  ['honorific',i?'':form.elements.honorific.value]
@@ -28,7 +31,7 @@ function show(t){
  if(t==='map')map?.resize()
  else $('paper').replaceChildren(pages[t])
 }
-function select(i){choice=i;buttons.forEach((b,j)=>b.classList.toggle('active',i===j))}
+function select(i){choice=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
 function feedback(i,message='',error=false){
  const result=$('result'+i)
  result.classList.toggle('error',error)
@@ -51,7 +54,7 @@ function place(i,p,manual=true){
  marker.on('dragend',()=>{place(i,marker.getLngLat().toArray());guide()})
 }
 function guide(){
- const i=coords.indexOf(null);select(i)
+ const i=choice>=0&&!coords[choice]?choice:coords.indexOf(null);select(i)
  say(i>=0?labels[i]+'の位置を地図上で指定してください。':'ピンを確認し、上の「表面」で仕上がりを確認してください。')
 }
 async function init(){
@@ -68,7 +71,14 @@ async function init(){
  })()
  try{return await loading}finally{loading=null}
 }
-buttons.forEach((b,i)=>b.onclick=async()=>{if(await init()){select(i);say(labels[i]+'の位置をクリックしてください。')}})
+buttons.forEach((b,i)=>b.onclick=async()=>{
+ cancelSearch(i)
+ show('map')
+ if(!await init())return feedback(i,'地図を読み込めません。接続とキーを確認してください。',true)
+ select(i)
+ say(labels[i]+'の位置を地図上でクリックしてください。')
+ $('map').scrollIntoView({block:'nearest'})
+})
 form.oninput=e=>{
  reset()
  if(e.target.name.startsWith('address')){const i=Number(e.target.name.at(-1));cancelSearch(i);markers[i]?.remove();coords[i]=null}
@@ -113,7 +123,7 @@ labels.forEach((_,i)=>{
 async function preview(t){
  if(t==='map'||pages){version++;show(t);return}
  if(!form.reportValidity())return
- if(people().some(p=>!p.name||!p.address)){say("住所と氏名を入力してください。");return}
+ if(people().some(p=>!p.address)){say("住所を入力してください。");return}
  if(coords.includes(null)){guide();return}
  const id=++version;say('印刷用の地図を準備しています…')
  try{
