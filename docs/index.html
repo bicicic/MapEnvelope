@@ -3,7 +3,7 @@
 <header><strong>✉　送り元・送り先を地図でつなぐ封筒</strong><small>MAP ENVELOPE</small></header>
 <main><section><h1>宛先、差出人の入力</h1><p>住所を入力し、地図でピンの位置を確認します。</p>
 <form autocomplete="off" id="letters"><div id="people"></div>
-<p>地図検索と住所補完のため、住所と郵便番号を外部サービス（住所はGeolonia Community Geocoder、郵便番号はzipcloud）に送信します。氏名は送信せず、入力内容はアプリに保存しません。</p>
+<p>郵便番号から住所を補完し、地図上の位置を自動で検索します。住所と郵便番号を外部サービス（住所はGeolonia Community Geocoder、郵便番号はzipcloud）に送信します。氏名は送信せず、入力内容はアプリに保存しません。</p>
 </form>
 <details id="keySettings" hidden><summary>Geolonia API Keyの入力</summary><label for="key">空欄時はデモキーを使用</label>（<a href="https://docs.geolonia.com/explanation/free-referers/" target="_blank" rel="noopener noreferrer">デモキーの利用条件</a>）<input id="key" type="password" autocomplete="off"><button id="reload">地図を再読み込み</button><p>キーを入力して再読み込みしてください。キーは保存しません。</p></details></section>
 <article><nav><button data-tab="map" class="active">位置の確認</button><button data-tab="front">表面</button><button data-tab="back">裏面</button><button data-tab="sheet">A4 印刷面</button></nav>

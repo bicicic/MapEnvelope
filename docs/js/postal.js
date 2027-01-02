@@ -4,17 +4,18 @@ export async function findAddress(zip,signal){
  if(!response.ok)throw Error()
  const {status,results}=await response.json()
  if(status!==200)throw Error()
- if(!results?.length)return ''
+ if(!results?.length)return null
  let address=''
  for(const key of ['address1','address2','address3']){
   const part=results[0][key]
   if(!part||!results.every(row=>row[key]===part))break
   address+=part
  }
- return address
+ const {address1,address2,address3}=results[0]
+ return {address,first:[address1,address2,address3].join('')}
 }
 
-export function bindPostal(zip,address,hint,lookup=findAddress){
+export function bindPostal(zip,address,hint,{lookup=findAddress,onFill=()=>{}}={}){
  let filled='',request
  function cancel(){
   request?.abort()
@@ -44,14 +45,16 @@ export function bindPostal(zip,address,hint,lookup=findAddress){
   const timer=setTimeout(()=>current.abort(),8000)
   hint.textContent='住所を検索しています…'
   try{
-   const value=await lookup(zip.value.replace('-',''),current.signal)
+   const result=await lookup(zip.value.replace('-',''),current.signal)
    if(request!==current||address.value.trim())return
+   const value=result?.address
    if(!value||value.length>66){
     hint.textContent='住所を特定できません。手入力してください。'
     return
    }
    fill(value)
    hint.textContent='住所を確認し、町名・番地などの続きを入力してください。'
+   onFill(result)
   }catch{
    if(request===current)hint.textContent='住所を取得できません。手入力してください。'
   }finally{

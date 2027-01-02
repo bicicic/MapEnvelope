@@ -3,7 +3,7 @@ import {themes} from './themes.js'
 import {bindPostal} from './postal.js'
 import {drawPin} from './pin.js'
 import {isDemoHosting,load,create,snapshot,fatal} from './map.js'
-import {lookup} from './geocoder.js'
+import {locate} from './geocoder.js'
 import {render} from './preview.js'
 import {save} from './pdf.js'
 const $=id=>document.getElementById(id), form=$('letters'),labels=['宛先','差出人']
@@ -21,7 +21,13 @@ ${i?'':'<label>敬称<select name="honorific"><option selected>様</option><opti
 <p>ピンはドラッグでも動かせます。</p>
 <div id="result${i}" role="status"></div>
 </div></fieldset>`).join('')
-labels.forEach((_,i)=>bindPostal(form.elements['zip'+i],form.elements['address'+i],$('postal'+i)))
+const postalMatches=[null,null]
+labels.forEach((_,i)=>bindPostal(form.elements['zip'+i],form.elements['address'+i],$('postal'+i),{
+ onFill(result){
+  postalMatches[i]=result
+  searchAddress(i)
+ }
+}))
 const buttons=labels.map((_,i)=>$('manual'+i))
 const people=()=>labels.map((_,i)=>Object.fromEntries([
  ...['zip','name','address'].map(k=>[k,form.elements[k+i].value.trim()]),
@@ -104,6 +110,11 @@ buttons.forEach((b,i)=>b.onclick=async()=>{
 const queries=['','']
 form.oninput=e=>{
  reset()
+ if(e.target.name.startsWith('zip')){
+  const i=Number(e.target.name.at(-1))
+  postalMatches[i]=null
+  cancelSearch(i)
+ }
  if(e.target.name.startsWith('address')){
   const field=e.target,i=Number(field.name.at(-1))
   const query=searchText(field.value)
@@ -111,6 +122,7 @@ form.oninput=e=>{
   field.setCustomValidity(message)
   $('limit'+i).textContent=message
   if(query!==queries[i]){
+   if(postalMatches[i]&&!query.startsWith(postalMatches[i].address))postalMatches[i]=null
    queries[i]=query
    cancelSearch(i);markers[i]?.remove();coords[i]=null
   }
@@ -128,7 +140,7 @@ async function searchAddress(i){
   const ready=await init()
   if(id!==search[i])return
   if(!ready)return feedback(i,mapError,true)
-  const point=await lookup(address)
+  const {point,approximate}=await locate(address,postalMatches[i]?.first,()=>id===search[i])
   if(id!==search[i])return
   if(!point){
    feedback(i,labels[i]+'の住所が見つかりません。住所を確認するか、地図上で位置を指定してください。',true)
@@ -138,7 +150,9 @@ async function searchAddress(i){
   place(i,point,false)
   if(coords.every(Boolean))map.fitBounds(new geolonia.LngLatBounds().extend(coords[0]).extend(coords[1]),{padding:55,maxZoom:16,duration:0})
   else map.jumpTo({center:point,zoom:11})
-  feedback(i,labels[i]+'のピンを置きました。')
+  feedback(i,approximate
+   ? '郵便番号の先頭候補「'+postalMatches[i].first+'」に仮のピンを置きました。位置を確認してください。'
+   : labels[i]+'のピンを置きました。')
   guide()
  }catch{
   if(id===search[i])feedback(i,labels[i]+'の住所を検索できません。もう一度お試しください。',true)
