@@ -1,6 +1,14 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>送り元・送り先を地図でつなぐ封筒 | Map Envelope</title><link rel="stylesheet" href="./css/style.css">
-<header><strong>✉　送り元・送り先を地図でつなぐ封筒</strong><small>MAP ENVELOPE</small></header>
+<header>
+<div class="brand"><strong>✉　送り元・送り先を地図でつなぐ封筒</strong><small>MAP ENVELOPE</small></div>
+<details>
+<summary>このアプリについて</summary>
+<p>MapEnvelopeは、送り元と送り先の住所から、地図を背景にした封筒のPDFを作れるWebアプリです。</p>
+<p>封筒の表には手紙を受け取る人、裏には手紙を送る人。封筒をくるりと裏返すと、ふたつの場所が一枚の地図でつながります。</p>
+<p>A4用紙1枚に印刷し、切らずに折ってのり付けすれば、簡単に封筒ができあがります。</p>
+</details>
+</header>
 <main><section><h1>宛先、差出人の入力</h1><p>住所を入力し、地図でピンの位置を確認します。</p>
 <form autocomplete="off" id="letters"><div id="people"></div>
 <p>郵便番号から住所を補完し、地図上の位置を自動で検索します。住所と郵便番号を外部サービス（住所はGeolonia Community Geocoder、郵便番号はzipcloud）に送信します。氏名は送信せず、入力内容はアプリに保存しません。</p>
@@ -13,7 +21,7 @@
 </div>
 <div id="edit"><div id="map"></div></div>
 <div id="paper" hidden></div><div id="status" role="status"></div>
-<footer><button id="retry">再試行</button><button id="save" class="primary" disabled>PDF を保存 ↓</button></footer>
+<footer><button id="retry" hidden>再試行</button><button id="save" class="primary" disabled>PDF を保存 ↓</button></footer>
 <section class="guide" aria-labelledby="guide-title">
 <h2 id="guide-title">封筒の作り方</h2>
 <p>A4用紙1枚、プリンター、のりを用意します。はさみは使いません。<br>封筒のサイズ(約 111mm × 220mm)、A4の紙は長辺三つ折りで入ります。</p>

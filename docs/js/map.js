@@ -10,7 +10,7 @@ export function load(key){
  if(!sdk)sdk=new Promise((resolve,reject)=>{
   const s=script=document.createElement('script')
   s.src='https://cdn.geolonia.com/embed/v6/embed?geolonia-api-key='+encodeURIComponent(key||'YOUR-API-KEY')
-  s.onload=()=>window.geolonia?.Map?resolve():reject(Error('地図を読み込めませんでした。再試行してください。'))
+  s.onload=()=>window.geolonia?.Map?resolve():s.onerror()
   s.onerror=()=>{sdk=null;s.remove();reject(Error('地図を読み込めません。接続を確認して再試行してください。'))}
   document.head.append(s)
  })

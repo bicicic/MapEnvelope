@@ -1,6 +1,6 @@
 import {addressLines} from './address.js'
 import {drawPin} from './pin.js'
-import {canvas,W,H,origin,angle,senderBox,creditBox,glueAreas} from './envelope.js'
+import {EnvelopeInputError,canvas,W,H,origin,angle,senderBox,creditBox,glueAreas} from './envelope.js'
 function text(c,t,x,y,size,width,color='#162733'){
  c.fillStyle=color;c.font='bold '+size+'px "Noto Sans CJK JP","Yu Gothic",sans-serif';c.fillText(t,x,y,width)
 }
@@ -32,7 +32,7 @@ function face(map,i){
 }
 function address(c,i,p,person){
  const x=p.x-i*W
- if(x<4||x>W-4||(i&&x>35))throw Error('ピンが折り線に近すぎます。位置を調整してください。')
+ if(x<4||x>W-4||(i&&x>35))throw new EnvelopeInputError('ピンが折り線に近すぎます。位置を調整してください。')
  drawPin(c,x,p.y,i,9)
  const [left,y,w,h]=i?senderBox:[8,51,95,43]
  c.fillStyle='rgba(255,255,255,.80)'
@@ -44,7 +44,7 @@ function address(c,i,p,person){
  if(i)text(c,'〒 '+person.zip,textX,y+7,3.6,textWidth)
  else postalBoxes(c,person.zip)
  const lines=addressLines(person.address)
- if(lines.length>3)throw Error('住所を3行以内にしてください。')
+ if(lines.length>3)throw new EnvelopeInputError('住所を3行以内にしてください。')
  for(let j=0;j<lines.length;j++)text(c,lines[j],textX,y+(i?13:10)+j*5,i?3.5:3.8,textWidth)
  const name=person.honorific ? person.name+'　'+person.honorific : person.name
  if(person.name)text(c,name,textX,y+(i?31:37),i?4.6:6,textWidth)

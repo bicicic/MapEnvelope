@@ -1,3 +1,4 @@
+import {EnvelopeInputError} from './envelope.js'
 import {addressLines,searchText} from './address.js'
 import {themes} from './themes.js'
 import {bindPostal} from './postal.js'
@@ -34,7 +35,12 @@ const people=()=>labels.map((_,i)=>Object.fromEntries([
  ['honorific',i?'':form.elements.honorific.value]
 ]))
 let map,loading,choice=-1,pending,pages,mapStyle,coords=[null,null],markers=[],tab='map',search=[0,0]
-const say=t=>$('status').textContent=t
+let retryTarget=null
+function say(text,target=null){
+ retryTarget=target
+ $('retry').hidden=!target
+ $('status').textContent=text
+}
 function reset(){cancelPreview();pages=null;$('save').disabled=true;show('map')}
 function show(t){
  tab=t;$('edit').hidden=t!=='map';$('paper').hidden=t==='map'
@@ -67,14 +73,15 @@ function place(i,p,manual=true){
  const marker=markers[i]=new geolonia.Marker({element:el,anchor:'bottom',draggable:true}).setLngLat(p).addTo(map)
  marker.on('dragend',()=>{place(i,marker.getLngLat().toArray());guide()})
 }
-function guide(){
+function guide(force=false){
+ if(!force&&retryTarget==='map')return
  const i=choice>=0&&!coords[choice]?choice:coords.indexOf(null);select(i)
  say(i>=0?labels[i]+'の位置を地図上で指定してください。':'ピンを確認し、上の「表面」で仕上がりを確認してください。')
 }
 function buildMap(view={}){
  map=create('map',{...view,style:theme})
  mapStyle=theme
-  map.on('error',e=>{if(!fatal(e))return;cancelPreview();pages=null;$('save').disabled=true;say(mapError)})
+  map.on('error',e=>{if(!fatal(e))return;cancelPreview();pages=null;$('save').disabled=true;say(mapError,'map')})
   map.on('click',e=>{if(choice>=0){place(choice,e.lngLat.toArray());guide()}})
 }
 function refreshMap(){
@@ -84,10 +91,12 @@ function refreshMap(){
  map=null
  try{
   buildMap(view)
+  guide(true)
   markers.forEach((marker,i)=>{if(coords[i])marker.addTo(map)})
- }catch{say(mapError)}
+ }catch{say(mapError,'map')}
 }
 async function init(){
+ if(map&&retryTarget==='map')return false
  if(map)return true
  if(loading)return loading
  loading=(async()=>{
@@ -95,7 +104,7 @@ async function init(){
   say('地図を読み込んでいます…');await load(demoHosting?'':$('key').value.trim())
   buildMap()
   say('住所を検索するか、地図上で位置を指定してください。');return true
- }catch(e){say(e.message);return false}
+ }catch(e){say(e.message,'map');return false}
  })()
  try{return await loading}finally{loading=null}
 }
@@ -185,10 +194,12 @@ $('themes').onchange=e=>{
  else init()
 }
 async function preview(t){
+ if(t==='map'&&retryTarget&&retryTarget!=='map')guide()
  if(t==='map'||pages){
   if(pending){cancelPreview();guide()}
   show(t);return
  }
+ if(retryTarget==='map')return
  if(pending){pending.target=t;return}
  if(!form.reportValidity())return
  if(people().some(p=>!p.address)){say("住所を入力してください。");return}
@@ -204,17 +215,23 @@ async function preview(t){
   $('save').disabled=false
   say('表裏のピンと住所を確認してから保存してください。')
  }catch(e){
-  if(pending===request){show('map');say(e.message)}
+  if(pending===request){
+   show('map')
+   if(retryTarget!=='map')say(e.message,e instanceof EnvelopeInputError?null:request.target)
+  }
  }finally{
   if(pending===request)pending=null
  }
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>preview(b.dataset.tab))
-$('save').onclick=async()=>{try{await save(pages.sheet)}catch{say('PDFの保存に失敗しました。再試行してください。')}}
+$('save').onclick=async()=>{try{await save(pages.sheet)}catch{say('PDFの保存に失敗しました。もう一度「PDF を保存」を押してください。')}}
 $('reload').onclick=async()=>{
  labels.forEach((_,i)=>cancelSearch(i))
  reset();map?.remove();map=null;markers=[]
  if(await init()){coords.forEach((p,i)=>{if(p)place(i,p)});guide()}
 }
-$('retry').onclick=()=>coords.every(Boolean)&&map?preview('front'):$('reload').click()
+$('retry').onclick=()=>{
+ if(retryTarget==='map')$('reload').click()
+ else if(retryTarget)preview(retryTarget)
+}
 init()

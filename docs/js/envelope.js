@@ -1,3 +1,4 @@
+export class EnvelopeInputError extends Error {}
 // A4 mm. Local coordinates follow the tilted front of the reference sheet.
 export const W=111,H=220,angle=Math.atan2(402,794)
 // Rotate the reference sheet, including its off-centre folds, around the A4 centre.
@@ -9,7 +10,7 @@ export function canvas(w,h,scale=10){
 }
 export function fitPins(a,b){
  const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)
- if(d<1e-10) throw Error('両地点が同じ位置です。ピンを移動してください。')
+ if(d<1e-10) throw new EnvelopeInputError('両地点が同じ位置です。ピンを移動してください。')
  return {bearing:Math.atan2(dy,dx)*180/Math.PI,zoom:Math.min(17,Math.log2(pinSpacing/(512*d)))}
 }
 
