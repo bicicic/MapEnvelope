@@ -10,7 +10,7 @@ export function load(key){
  if(!sdk)sdk=new Promise((resolve,reject)=>{
   const s=script=document.createElement('script')
   s.src='https://cdn.geolonia.com/embed/v6/embed?geolonia-api-key='+encodeURIComponent(key||'YOUR-API-KEY')
-  s.onload=()=>window.geolonia?.Map?resolve():reject(Error('地図ライブラリを確認してください。'))
+  s.onload=()=>window.geolonia?.Map?resolve():reject(Error('地図を読み込めませんでした。再試行してください。'))
   s.onerror=()=>{sdk=null;s.remove();reject(Error('地図を読み込めません。接続を確認して再試行してください。'))}
   document.head.append(s)
  })
@@ -36,7 +36,7 @@ export async function snapshot(coords,style=themes[0].id,signal){
    timer=setTimeout(fail,90000);map.on('error',e=>{if(fatal(e))fail()});map.once('idle',resolve)
   })
   const points=coords.map(p=>{const q=map.project(p);return {x:q.x*W*2/div.clientWidth,y:q.y*H/div.clientHeight}})
-  if(points.some(p=>Math.abs(p.y-H/2)>5))throw Error('地図の向きを確認できません。再試行してください。')
+  if(points.some(p=>Math.abs(p.y-H/2)>5))throw Error('印刷用の地図を作成できませんでした。再試行してください。')
   const mapImage=document.createElement('canvas'),src=map.getCanvas()
   mapImage.width=src.width;mapImage.height=src.height
   const c=mapImage.getContext('2d');c.drawImage(src,0,0)

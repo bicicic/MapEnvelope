@@ -151,7 +151,7 @@ async function searchAddress(i){
   if(coords.every(Boolean))map.fitBounds(new geolonia.LngLatBounds().extend(coords[0]).extend(coords[1]),{padding:55,maxZoom:16,duration:0})
   else map.jumpTo({center:point,zoom:11})
   feedback(i,approximate
-   ? '郵便番号の先頭候補「'+postalMatches[i].first+'」に仮のピンを置きました。位置を確認してください。'
+   ? '「'+postalMatches[i].first+'」に仮のピンを置きました。位置を確認してください。'
    : labels[i]+'のピンを置きました。')
   guide()
  }catch{
