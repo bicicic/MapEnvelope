@@ -1,4 +1,8 @@
 import {fitPins,W,H} from './envelope.js'
+// https://docs.geolonia.com/explanation/free-referers/ の無料ホスティング・プレビュー
+export function isDemoHosting({protocol,host}){
+ return protocol==='https:' && ['.github.io','.netlify.app','.vercel.app','.pages.dev','.workers.dev'].some(domain=>host.endsWith(domain))
+}
 let sdk,activeKey,script
 export function load(key){
  if(key!==activeKey){script?.remove();sdk=null;activeKey=key}

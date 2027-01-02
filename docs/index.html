@@ -5,7 +5,7 @@
 <form autocomplete="off" id="letters"><div id="people"></div>
 <p>地図検索と住所補完のため、住所と郵便番号を外部サービス（住所はGeolonia Community Geocoder、郵便番号はzipcloud）に送信します。氏名は送信せず、入力内容はアプリに保存しません。</p>
 </form>
-<details><summary>Geolonia API Keyの入力</summary><label for="key">空欄時はデモキーを使用</label>（<a href="https://docs.geolonia.com/explanation/free-referers/" target="_blank" rel="noopener noreferrer">デモキーの利用条件</a>）<input id="key" type="password" autocomplete="off"><button id="reload">地図を再読み込み</button><p>キーを入力して再読み込みしてください。キーは保存しません。</p></details></section>
+<details id="keySettings" hidden><summary>Geolonia API Keyの入力</summary><label for="key">空欄時はデモキーを使用</label>（<a href="https://docs.geolonia.com/explanation/free-referers/" target="_blank" rel="noopener noreferrer">デモキーの利用条件</a>）<input id="key" type="password" autocomplete="off"><button id="reload">地図を再読み込み</button><p>キーを入力して再読み込みしてください。キーは保存しません。</p></details></section>
 <article><nav><button data-tab="map" class="active">位置の確認</button><button data-tab="front">表面</button><button data-tab="back">裏面</button><button data-tab="sheet">A4 印刷面</button></nav>
 <div id="edit"><div id="map"></div></div>
 <div id="paper" hidden></div><div id="status" role="status"></div>
@@ -25,6 +25,6 @@
 <li><strong>封をする</strong>
 手紙を入れたら、赤い「のりしろ」にのりをつけて閉じます。</li>
 </ol>
-<p>仕上がりの設計寸法は約111 × 220 mmです。実際に印刷して折った状態は未検証です。郵便規格への適合は保証していません。</p>
+<p>仕上がりの設計寸法は約111 × 220 mmです。</p>
 </section></article></main>
 <script src="./vendor/pdf-lib.min.js"></script><script async src="https://cdn.geolonia.com/community-geocoder.js"></script><script type="module" src="./js/main.js"></script></html>

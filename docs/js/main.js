@@ -1,10 +1,13 @@
 import {bindPostal} from './postal.js'
 import {drawPin} from './pin.js'
-import {load,create,snapshot,fatal} from './map.js'
+import {isDemoHosting,load,create,snapshot,fatal} from './map.js'
 import {lookup} from './geocoder.js'
 import {render} from './preview.js'
 import {save} from './pdf.js'
 const $=id=>document.getElementById(id), form=$('letters'),labels=['宛先','差出人']
+const demoHosting=isDemoHosting(location)
+$('keySettings').hidden=demoHosting
+const mapError=demoHosting?'地図を読み込めません。接続を確認し、再試行してください。':'地図を読み込めません。接続とキーを確認し、再試行してください。'
 $('people').innerHTML=labels.map((l,i)=>`<fieldset><legend>● ${l}</legend>
 <label class="wide">郵便番号<input required name="zip${i}" inputmode="numeric" pattern="[0-9]{3}-?[0-9]{4}" placeholder="100-0001"></label>
 <label class="wide">住所<input required name="address${i}" maxlength="66" placeholder="都道府県から入力"><span id="postal${i}" role="status"></span></label>
@@ -62,9 +65,9 @@ async function init(){
  if(loading)return loading
  loading=(async()=>{
  try{
-  say('地図を読み込んでいます…');await load($('key').value.trim())
+  say('地図を読み込んでいます…');await load(demoHosting?'':$('key').value.trim())
   map=create('map')
-  map.on('error',e=>{if(!fatal(e))return;version++;pages=null;$('save').disabled=true;say('地図を読み込めません。接続とキーを確認し、再試行してください。')})
+  map.on('error',e=>{if(!fatal(e))return;version++;pages=null;$('save').disabled=true;say(mapError)})
   map.on('click',e=>{if(choice>=0){place(choice,e.lngLat.toArray());guide()}})
   say('住所を検索するか、地図上で位置を指定してください。');return true
  }catch(e){say(e.message);return false}
@@ -74,7 +77,7 @@ async function init(){
 buttons.forEach((b,i)=>b.onclick=async()=>{
  cancelSearch(i)
  show('map')
- if(!await init())return feedback(i,'地図を読み込めません。接続とキーを確認してください。',true)
+ if(!await init())return feedback(i,mapError,true)
  select(i)
  say(labels[i]+'の位置を地図上でクリックしてください。')
  $('map').scrollIntoView({block:'nearest'})
@@ -94,7 +97,7 @@ async function searchAddress(i){
  try{
   const ready=await init()
   if(id!==search[i])return
-  if(!ready)return feedback(i,'地図を読み込めません。Geolonia API Keyと接続を確認してください。',true)
+  if(!ready)return feedback(i,mapError,true)
   const point=await lookup(address)
   if(id!==search[i])return
   if(!point){
