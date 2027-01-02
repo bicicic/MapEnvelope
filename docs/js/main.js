@@ -6,16 +6,20 @@ import {render} from './preview.js'
 import {save} from './pdf.js'
 const $=id=>document.getElementById(id), form=$('letters'),labels=['宛先','差出人'],buttons=[$('a'),$('b')]
 $('people').innerHTML=labels.map((l,i)=>`<fieldset><legend>● ${l}</legend>
-<label>郵便番号<input required name="zip${i}" inputmode="numeric" pattern="[0-9]{3}-?[0-9]{4}" placeholder="100-0001"></label>
+<label class="wide">郵便番号<input required name="zip${i}" inputmode="numeric" pattern="[0-9]{3}-?[0-9]{4}" placeholder="100-0001"></label>
+<label class="wide">住所<input required name="address${i}" maxlength="66" placeholder="都道府県から入力"><span id="postal${i}" role="status"></span></label>
 <label>氏名<input required name="name${i}" maxlength="32"></label>
 ${i?'':'<label>敬称<select name="honorific"><option selected>様</option><option>御中</option><option>先生</option><option>殿</option><option value="">なし</option></select></label>'}
-<label>住所<input required name="address${i}" maxlength="66" placeholder="都道府県から入力"><span id="postal${i}" role="status"></span></label></fieldset>`).join('')
+<div class="pin-action">
+<button type="button" class="primary" id="place${i}" aria-describedby="result${i}">${l}のピンを置く</button>
+<div id="result${i}" role="status"></div>
+</div></fieldset>`).join('')
 labels.forEach((_,i)=>bindPostal(form.elements['zip'+i],form.elements['address'+i],$('postal'+i)))
 const people=()=>labels.map((_,i)=>Object.fromEntries([
  ...['zip','name','address'].map(k=>[k,form.elements[k+i].value.trim()]),
  ['honorific',i?'':form.elements.honorific.value]
 ]))
-let map,loading,choice=-1,version=0,pages,coords=[null,null],markers=[],tab='map',search=0
+let map,loading,choice=-1,version=0,pages,coords=[null,null],markers=[],tab='map',search=[0,0]
 const say=t=>$('status').textContent=t
 function reset(){version++;pages=null;$('save').disabled=true;show('map')}
 function show(t){
@@ -25,7 +29,18 @@ function show(t){
  else $('paper').replaceChildren(pages[t])
 }
 function select(i){choice=i;buttons.forEach((b,j)=>b.classList.toggle('active',i===j))}
-function place(i,p){
+function feedback(i,message='',error=false){
+ const result=$('result'+i)
+ result.classList.toggle('error',error)
+ result.textContent=message
+}
+function cancelSearch(i){
+ search[i]++
+ $('place'+i).disabled=false
+ feedback(i)
+}
+function place(i,p,manual=true){
+ if(manual)cancelSearch(i)
  reset();coords[i]=p;markers[i]?.remove()
  const el=document.createElement('div');el.className='pin';el.title=labels[i]
  const icon=document.createElement('canvas')
@@ -33,7 +48,7 @@ function place(i,p){
  drawPin(icon.getContext('2d'),45,120,i,120)
  el.append(icon)
  const marker=markers[i]=new geolonia.Marker({element:el,anchor:'bottom',draggable:true}).setLngLat(p).addTo(map)
- marker.on('dragend',()=>{search++;place(i,marker.getLngLat().toArray());guide()})
+ marker.on('dragend',()=>{place(i,marker.getLngLat().toArray());guide()})
 }
 function guide(){
  const i=coords.indexOf(null);select(i)
@@ -47,7 +62,7 @@ async function init(){
   say('地図を読み込んでいます…');await load($('key').value.trim())
   map=create('map')
   map.on('error',e=>{if(!fatal(e))return;version++;pages=null;$('save').disabled=true;say('地図を読み込めません。接続とキーを確認し、再試行してください。')})
-  map.on('click',e=>{if(choice>=0){search++;place(choice,e.lngLat.toArray());guide()}})
+  map.on('click',e=>{if(choice>=0){place(choice,e.lngLat.toArray());guide()}})
   say('住所を検索するか、地図上で位置を指定してください。');return true
  }catch(e){say(e.message);return false}
  })()
@@ -55,21 +70,46 @@ async function init(){
 }
 buttons.forEach((b,i)=>b.onclick=async()=>{if(await init()){select(i);say(labels[i]+'の位置をクリックしてください。')}})
 form.oninput=e=>{
- search++;reset()
- if(e.target.name.startsWith('address')){const i=Number(e.target.name.at(-1));markers[i]?.remove();coords[i]=null}
+ reset()
+ if(e.target.name.startsWith('address')){const i=Number(e.target.name.at(-1));cancelSearch(i);markers[i]?.remove();coords[i]=null}
  guide()
 }
-form.onsubmit=async e=>{
- e.preventDefault();reset();if(!await init())return
- const id=++search;say('住所を検索しています…')
- const result=await Promise.all(people().map(v=>lookup(v.address)))
- if(id!==search)return
- result.forEach((p,i)=>{markers[i]?.remove();coords[i]=null;if(p)place(i,p)})
- const found=result.filter(Boolean)
- if(found.length===2)map.fitBounds(new geolonia.LngLatBounds().extend(found[0]).extend(found[1]),{padding:55,maxZoom:16,duration:0})
- else if(found.length)map.jumpTo({center:found[0],zoom:11})
- guide();if(found.length<2)say('検索できなかった'+labels[choice]+'の位置を地図上で指定してください。')
+async function searchAddress(i){
+ const address=form.elements['address'+i].value.trim()
+ if(!address)return feedback(i,labels[i]+'の住所を入力してください。',true)
+ reset()
+ const id=++search[i]
+ $('place'+i).disabled=true
+ feedback(i,'住所を検索しています…')
+ try{
+  const ready=await init()
+  if(id!==search[i])return
+  if(!ready)return feedback(i,'地図を読み込めません。Geolonia API Keyと接続を確認してください。',true)
+  const point=await lookup(address)
+  if(id!==search[i])return
+  if(!point){
+   feedback(i,labels[i]+'の住所が見つかりません。住所を確認するか、地図上で位置を指定してください。',true)
+   select(i);say(labels[i]+'の位置を地図上で指定してください。')
+   return
+  }
+  place(i,point,false)
+  if(coords.every(Boolean))map.fitBounds(new geolonia.LngLatBounds().extend(coords[0]).extend(coords[1]),{padding:55,maxZoom:16,duration:0})
+  else map.jumpTo({center:point,zoom:11})
+  feedback(i,labels[i]+'のピンを置きました。')
+  guide()
+ }catch{
+  if(id===search[i])feedback(i,labels[i]+'の住所を検索できません。もう一度お試しください。',true)
+ }finally{
+  if(id===search[i])$('place'+i).disabled=false
+ }
 }
+labels.forEach((_,i)=>{
+ const button=$('place'+i)
+ button.onclick=()=>searchAddress(i)
+ form.elements['address'+i].onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();button.click()}
+ }
+})
 async function preview(t){
  if(t==='map'||pages){version++;show(t);return}
  if(!form.reportValidity())return
@@ -85,7 +125,8 @@ async function preview(t){
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>preview(b.dataset.tab))
 $('save').onclick=async()=>{try{await save(pages.sheet)}catch{say('PDFの保存に失敗しました。再試行してください。')}}
 $('reload').onclick=async()=>{
- search++;reset();map?.remove();map=null;markers=[]
+ labels.forEach((_,i)=>cancelSearch(i))
+ reset();map?.remove();map=null;markers=[]
  if(await init()){coords.forEach((p,i)=>{if(p)place(i,p)});guide()}
 }
 $('retry').onclick=()=>coords.every(Boolean)&&map?preview('front'):$('reload').click()

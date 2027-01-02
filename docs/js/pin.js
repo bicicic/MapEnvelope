@@ -9,7 +9,7 @@ export function drawPin(c,x,y,index,height){
  c.arc(0,-25,14,Math.PI,2*Math.PI)
  c.bezierCurveTo(14,-16,3,-8,0,-1)
  c.closePath()
- c.fillStyle=index?'#be4e29':'#106259'
+ c.fillStyle=index?'#106259':'#be4e29'
  c.fill()
  c.lineJoin='round'
  c.lineWidth=2
