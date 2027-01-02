@@ -7,6 +7,10 @@
 </form>
 <details id="keySettings" hidden><summary>Geolonia API Keyの入力</summary><label for="key">空欄時はデモキーを使用</label>（<a href="https://docs.geolonia.com/explanation/free-referers/" target="_blank" rel="noopener noreferrer">デモキーの利用条件</a>）<input id="key" type="password" autocomplete="off"><button id="reload">地図を再読み込み</button><p>キーを入力して再読み込みしてください。キーは保存しません。</p></details></section>
 <article><nav><button data-tab="map" class="active">位置の確認</button><button data-tab="front">表面</button><button data-tab="back">裏面</button><button data-tab="sheet">A4 印刷面</button></nav>
+<div class="palette" role="group" aria-labelledby="palette-title">
+<strong id="palette-title">地図のスタイル</strong>
+<div id="themes"></div>
+</div>
 <div id="edit"><div id="map"></div></div>
 <div id="paper" hidden></div><div id="status" role="status"></div>
 <footer><button id="retry">再試行</button><button id="save" class="primary" disabled>PDF を保存 ↓</button></footer>

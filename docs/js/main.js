@@ -1,3 +1,4 @@
+import {themes} from './themes.js'
 import {bindPostal} from './postal.js'
 import {drawPin} from './pin.js'
 import {isDemoHosting,load,create,snapshot,fatal} from './map.js'
@@ -25,13 +26,16 @@ const people=()=>labels.map((_,i)=>Object.fromEntries([
  ...['zip','name','address'].map(k=>[k,form.elements[k+i].value.trim()]),
  ['honorific',i?'':form.elements.honorific.value]
 ]))
-let map,loading,choice=-1,version=0,pages,coords=[null,null],markers=[],tab='map',search=[0,0]
+let map,loading,choice=-1,pending,pages,mapStyle,coords=[null,null],markers=[],tab='map',search=[0,0]
 const say=t=>$('status').textContent=t
-function reset(){version++;pages=null;$('save').disabled=true;show('map')}
+function reset(){cancelPreview();pages=null;$('save').disabled=true;show('map')}
 function show(t){
  tab=t;$('edit').hidden=t!=='map';$('paper').hidden=t==='map'
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t))
- if(t==='map')map?.resize()
+ if(t==='map'){
+  if(map&&mapStyle!==theme)refreshMap()
+  map?.resize()
+ }
  else $('paper').replaceChildren(pages[t])
 }
 function select(i){choice=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
@@ -60,15 +64,29 @@ function guide(){
  const i=choice>=0&&!coords[choice]?choice:coords.indexOf(null);select(i)
  say(i>=0?labels[i]+'の位置を地図上で指定してください。':'ピンを確認し、上の「表面」で仕上がりを確認してください。')
 }
+function buildMap(view={}){
+ map=create('map',{...view,style:theme})
+ mapStyle=theme
+  map.on('error',e=>{if(!fatal(e))return;cancelPreview();pages=null;$('save').disabled=true;say(mapError)})
+  map.on('click',e=>{if(choice>=0){place(choice,e.lngLat.toArray());guide()}})
+}
+function refreshMap(){
+ const view={center:map.getCenter(),zoom:map.getZoom(),bearing:map.getBearing(),pitch:map.getPitch()}
+ markers.forEach(marker=>marker?.remove())
+ map.remove()
+ map=null
+ try{
+  buildMap(view)
+  markers.forEach((marker,i)=>{if(coords[i])marker.addTo(map)})
+ }catch{say(mapError)}
+}
 async function init(){
  if(map)return true
  if(loading)return loading
  loading=(async()=>{
  try{
   say('地図を読み込んでいます…');await load(demoHosting?'':$('key').value.trim())
-  map=create('map')
-  map.on('error',e=>{if(!fatal(e))return;version++;pages=null;$('save').disabled=true;say(mapError)})
-  map.on('click',e=>{if(choice>=0){place(choice,e.lngLat.toArray());guide()}})
+  buildMap()
   say('住所を検索するか、地図上で位置を指定してください。');return true
  }catch(e){say(e.message);return false}
  })()
@@ -123,17 +141,49 @@ labels.forEach((_,i)=>{
   if(e.key==='Enter'&&!e.isComposing){e.preventDefault();button.click()}
  }
 })
+function cancelPreview(){
+ pending?.controller.abort()
+ pending=null
+}
+let theme=themes[0].id
+$('themes').innerHTML=themes.map(({id,name,colors})=>
+ `<label><input type="radio" name="theme" value="${id}" ${id===theme?'checked':''}>
+ <span style="background:linear-gradient(120deg,${colors[0]} 35%,${colors[1]} 35% 68%,${colors[2]} 68%)"></span>${name}</label>`
+).join('')
+$('themes').onchange=e=>{
+ theme=e.target.value
+ const target=pending?.target||tab
+ cancelPreview()
+ pages=null
+ $('save').disabled=true
+ if(target!=='map')preview(target)
+ else if(map)refreshMap()
+ else init()
+}
 async function preview(t){
- if(t==='map'||pages){version++;show(t);return}
+ if(t==='map'||pages){
+  if(pending){cancelPreview();guide()}
+  show(t);return
+ }
+ if(pending){pending.target=t;return}
  if(!form.reportValidity())return
  if(people().some(p=>!p.address)){say("住所を入力してください。");return}
  if(coords.includes(null)){guide();return}
- const id=++version;say('印刷用の地図を準備しています…')
+ const request=pending={target:t,controller:new AbortController()}
+ say('印刷用の地図を準備しています…')
+ if(tab!=='map')$('paper').replaceChildren('地図を読み込んでいます…')
  try{
-  const shot=await snapshot(coords.slice())
-  if(id!==version)return
-  pages=render(shot,people());show(t);$('save').disabled=false;say('表裏のピンと住所を確認してから保存してください。')
- }catch(e){if(id===version)say(e.message)}
+  const result=await snapshot(coords.slice(),theme,request.controller.signal)
+  if(pending!==request)return
+  pages=render(result,people())
+  show(request.target)
+  $('save').disabled=false
+  say('表裏のピンと住所を確認してから保存してください。')
+ }catch(e){
+  if(pending===request){show('map');say(e.message)}
+ }finally{
+  if(pending===request)pending=null
+ }
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>preview(b.dataset.tab))
 $('save').onclick=async()=>{try{await save(pages.sheet)}catch{say('PDFの保存に失敗しました。再試行してください。')}}
